@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tunisia Media Hub</title>
+    <meta name="description" content="Tunisian Radio, News, MP3/MP4 Downloader and AI Transcription">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google AdSense Placeholder -->
+    <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXX" crossorigin="anonymous"></script> -->
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Player Styles */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="h-full bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors">
+
+    <!-- Header Ad Banner Placeholder -->
+    <div class="w-full bg-gray-200 dark:bg-gray-800 text-center text-xs text-gray-500 py-2 border-b">
+        Google AdSense: Header Banner (728x90)
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center font-bold text-xl text-blue-600">TunisiaHub</div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#radio" class="hover:text-blue-500">Radio</a>
+                    <a href="#news" class="hover:text-blue-500">News</a>
+                    <a href="#downloader" class="hover:text-blue-500">Downloader</a>
+                    <a href="#transcription" class="hover:text-blue-500">Transcription</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-gray-200 dark:bg-gray-700">🌓</button>
+                    <button id="auth-btn" onclick="openAuthModal()" class="bg-blue-600 text-white px-4 py-2 rounded">Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Main Content -->
+        <main class="w-full lg:w-3/4 space-y-12">
+
+            <!-- MODULE 1: WEB RADIO -->
+            <section id="radio" class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-bold mb-4">📻 Tunisian Web Radio</h2>
+                <div class="flex gap-4 mb-4">
+                    <button onclick="loadRadios()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Load Stations</button>
+                    <input id="radio-search" type="text" placeholder="Search stations..." class="border dark:border-gray-600 dark:bg-gray-700 px-4 py-2 rounded flex-1">
+                </div>
+                <div id="radio-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto hide-scrollbar">
+                    <!-- Populated by JS -->
+                </div>
+                <!-- Audio Player -->
+                <div id="radio-player" class="mt-4 p-4 bg-gray-100 dark:bg-gray-900 rounded-lg hidden">
+                    <p id="now-playing" class="font-bold mb-2">Playing: None</p>
+                    <audio id="audio-player" controls class="w-full"></audio>
+                </div>
+            </section>
+
+            <!-- MODULE 3: MP3/MP4 DOWNLOADER -->
+            <section id="downloader" class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-bold mb-4">⬇️ Video/Audio Downloader</h2>
+                <div class="flex gap-4 mb-4">
+                    <input id="dl-url" type="url" placeholder="Paste YouTube, TikTok, or Facebook URL" class="border dark:border-gray-600 dark:bg-gray-700 px-4 py-2 rounded flex-1">
+                    <button onclick="fetchDownload()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">Fetch</button>
+                </div>
+                <div id="dl-result" class="hidden border dark:border-gray-600 p-4 rounded-lg flex gap-4 items-center">
+                    <img id="dl-thumb" src="" class="w-32 h-20 object-cover rounded" alt="thumb">
+                    <div>
+                        <p id="dl-title" class="font-bold"></p>
+                        <p id="dl-duration" class="text-sm text-gray-500"></p>
+                        <button class="mt-2 bg-blue-600 text-white px-4 py-1 rounded text-sm">Download MP4</button>
+                        <button class="mt-2 bg-purple-600 text-white px-4 py-1 rounded text-sm ml-2">Download MP3</button>
+                    </div>
+                </div>
+                <!-- Ad Placeholder -->
+                <div class="w-full h-24 mt-4 bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-500 rounded">
+                    Google AdSense: Before Results
+                </div>
+            </section>
+
+            <!-- MODULE 4: TRANSCRIPTION -->
+            <section id="transcription" class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-bold mb-4">🎙️ AI Audio Transcription</h2>
+                <div class="flex flex-col md:flex-row gap-4 mb-4">
+                    <input id="transcript-file" type="file" accept="audio/*,video/*" class="flex-1">
+                    <select id="transcript-lang" class="border dark:border-gray-600 dark:bg-gray-700 px-4 py-2 rounded">
+                        <option value="en">English</option>
+                        <option value="ar">Arabic</option>
+                        <option value="fr">French</option>
+                    </select>
+                    <button onclick="transcribeFile()" class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700">Transcribe</button>
+                </div>
+                <div id="transcript-result" class="hidden bg-gray-50 dark:bg-gray-900 p-4 rounded-lg whitespace-pre-wrap font-mono text-sm max-h-64 overflow-y-auto"></div>
+            </section>
+
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-1/4 space-y-8">
+            
+            <!-- MODULE 2: NEWS -->
+            <div id="news" class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-bold mb-4 border-b pb-2">📰 Trending News</h2>
+                <div id="news-list" class="space-y-4 max-h-[600px] overflow-y-auto hide-scrollbar">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Sidebar Ad -->
+            <div class="bg-gray-200 dark:bg-gray-700 h-96 flex items-center justify-center text-gray-500 text-sm rounded-xl sticky top-8">
+                Google AdSense: Sidebar (300x600)
+            </div>
+        </aside>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl w-96">
+            <h3 class="text-xl font-bold mb-4" id="auth-title">Login</h3>
+            <input type="hidden" id="auth-token" value="">
+            <input id="auth-email" type="email" placeholder="Email" class="w-full mb-3 p-2 border dark:border-gray-600 dark:bg-gray-700 rounded">
+            <input id="auth-password" type="password" placeholder="Password" class="w-full mb-4 p-2 border dark:border-gray-600 dark:bg-gray-700 rounded">
+            <button onclick="handleAuth()" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Submit</button>
+            <p class="text-sm mt-2 text-center cursor-pointer" onclick="toggleAuthMode()">Switch to Register/Login</p>
+            <button onclick="closeAuthModal()" class="mt-4 w-full text-gray-500">Close</button>
+        </div>
+    </div>
+
+<script>
+    const API_BASE = 'http://localhost:8000/api';
+    let token = localStorage.getItem('token') || '';
+    let isLoginMode = true;
+
+    // Dark Mode
+    function toggleDarkMode() {
+        document.documentElement.classList.toggle('dark');
+    }
+
+    // Auth Functions
+    function openAuthModal() {
+        if(token) { localStorage.removeItem('token'); token=''; document.getElementById('auth-btn').innerText='Login'; return; }
+        document.getElementById('auth-modal').classList.remove('hidden');
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-title').innerText = isLoginMode ? 'Login' : 'Register';
+    }
+    async function handleAuth() {
+        const email = document.getElementById('auth-email').value;
+        const password = document.getElementById('auth-password').value;
+        const endpoint = isLoginMode ? '/auth/login' : '/auth/register';
+        
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email, password})
+        });
+        const data = await res.json();
+        if(data.access_token) {
+            token = data.access_token;
+            localStorage.setItem('token', token);
+            document.getElementById('auth-btn').innerText = 'Logout';
+            closeAuthModal();
+        } else {
+            alert('Auth failed');
+        }
+    }
+
+    // Radio Module
+    async function loadRadios() {
+        const res = await fetch(`${API_BASE}/radios/tunisia`);
+        const radios = await res.json();
+        const list = document.getElementById('radio-list');
+        list.innerHTML = radios.map(r => `
+            <div class="flex items-center justify-between p-3 border dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer" onclick="playRadio('${r.name}', '${r.url_resolved}')">
+                <div class="flex items-center gap-3">
+                    <img src="${r.favicon || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full">
+                    <div>
+                        <p class="font-semibold">${r.name}</p>
+                        <p class="text-xs text-gray-500">${r.tags || 'Radio'}</p>
+                    </div>
+                </div>
+                <span class="text-green-500">▶</span>
+            </div>
+        `).join('');
+    }
+
+    function playRadio(name, url) {
+        const player = document.getElementById('radio-player');
+        const audio = document.getElementById('audio-player');
+        document.getElementById('now-playing').innerText = `Playing: ${name}`;
+        audio.src = url;
+        audio.play();
+        player.classList.remove('hidden');
+    }
+
+    // News Module
+    async function loadNews() {
+        const res = await fetch(`${API_BASE}/news/trending`);
+        // Fallback mock if no DB data yet
+        const news = await res.json();
+        const list = document.getElementById('news-list');
+        if(!news.length) {
+            list.innerHTML = '<p class="text-gray-500 text-sm">No news yet. Admin needs to create articles.</p>';
+            return;
+        }
+        list.innerHTML = news.map(n => `
+            <div class="border-b pb-4">
+                <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-600 px-2 py-1 rounded">${n.category}</span>
+                <h3 class="font-bold mt-2">${n.title}</h3>
+                <p class="text-sm text-gray-500 mt-1 line-clamp-2">${n.content.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>
+            </div>
+        `).join('');
+    }
+
+    // Downloader Module
+    async function fetchDownload() {
+        const url = document.getElementById('dl-url').value;
+        if(!url) return alert('Enter URL');
+        
+        const res = await fetch(`${API_BASE}/downloads/?url=${encodeURIComponent(url)}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if(res.status === 401) return alert('Please login to download');
+        const data = await res.json();
+        
+        if(data.detail) return alert(data.detail);
+        
+        document.getElementById('dl-thumb').src = data.thumbnail;
+        document.getElementById('dl-title').innerText = data.title;
+        document.getElementById('dl-duration').innerText = `${Math.floor(data.duration / 60)}:${String(data.duration % 60).padStart(2, '0')} mins`;
+        document.getElementById('dl-result').classList.remove('hidden');
+    }
+
+    // Transcription Module
+    async function transcribeFile() {
+        const fileInput = document.getElementById('transcript-file');
+        const lang = document.getElementById('transcript-lang').value;
+        if(!fileInput.files[0]) return alert('Select a file');
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        const res = await fetch(`${API_BASE}/transcriptions/?language=${lang}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        
+        if(res.status === 401) return alert('Please login');
+        const data = await res.json();
+        
+        document.getElementById('transcript-result').innerText = data.text || data.detail;
+        document.getElementById('transcript-result').classList.remove('hidden');
+    }
+
+    // Init
+    if(token) document.getElementById('auth-btn').innerText = 'Logout';
+    loadNews();
+</script>
+</body>
+</html>
